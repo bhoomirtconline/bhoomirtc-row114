@@ -1,0 +1,15 @@
+name: Deploy to koigrid
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger koigrid git rebuild for existing Row114 app
+        env:
+          KOIGRID_API_KEY: ${{ secrets.KOIGRID_API_KEY }}
+        run: |
+          code=$(curl -sS -o /tmp/koigrid-response.json -w '%{http_code}' -X POST "https://koigrid.com/api/v1/apps/42641015-873c-46e1-a58e-9157442e7790/deployments" -H "Authorization: Bearer $KOIGRID_API_KEY" -H "Content-Type: application/json" -d '{"sourceType":"git","repo":"https://github.com/bhoomirtconline/bhoomirtc-row114"}')
+          echo "koigrid HTTP $code"
+          cat /tmp/koigrid-response.json
+          test "$code" -ge 200 -a "$code" -lt 300
